@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTAM - Parecer Técnico de Avaliação Mercadológica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .document-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            background-color: white;
+            padding: 3rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            border: 1px solid #e2e8f0;
+        }
+        h1 { font-size: 1.5rem; font-weight: 700; text-align: center; margin-bottom: 2rem; }
+        h2 { font-size: 1.25rem; font-weight: 700; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; }
+        h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+        p, li { margin-bottom: 1rem; line-height: 1.6; text-align: justify; }
+        ul { list-style-position: inside; }
+        .editable { 
+            background-color: #fefce8; 
+            padding: 2px 4px;
+            border-radius: 4px;
+            border: 1px dashed #facc15;
+            cursor: text;
+        }
+        textarea.editable {
+            width: 100%;
+            min-height: 150px;
+            padding: 8px;
+        }
+        .editable:focus {
+            outline: none;
+            border: 1px solid #facc15;
+            background-color: #fef9c3;
+        }
+        .image-placeholder {
+            width: 100%;
+            min-height: 200px;
+            border: 2px dashed #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8fafc;
+            color: #94a3b8;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+        }
+        .image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .upload-btn {
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.2s;
+        }
+        .upload-btn:hover { background-color: #2563eb; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 0.9em; }
+        th, td { border: 1px solid #e2e8f0; padding: 0.5rem; text-align: left; }
+        th { background-color: #f8fafc; font-weight: 500; }
+        td.editable-cell { background-color: #fefce8; }
+        .header-info { text-align: center; margin-bottom: 2rem; }
+        .footer { text-align: center; font-size: 0.8rem; color: #64748b; margin-top: 2rem; }
+        .selo-container {
+            width: 150px;
+            height: 150px;
+            border: 2px dashed #ccc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            text-align: center;
+            color: #999;
+            font-size: 0.8rem;
+        }
+        .creci-watermark {
+            position: absolute;
+            width: 70%;
+            height: 70%;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .print-header { display: none; }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 2cm;
+            }
+            body {
+                background-color: white;
+                font-size: 9pt;
+            }
+            .document-container {
+                margin: 0;
+                padding: 1.5cm 0 0 0; /* Add top padding for header */
+                box-shadow: none;
+                border: none;
+            }
+            .print-header {
+                display: flex;
+                align-items: center;
+                justify-content: flex-start;
+                position: fixed;
+                top: 0;
+                left: 2cm;
+                right: 2cm;
+                height: 1.5cm;
+                border-bottom: 1px solid #ccc;
+            }
+            .print-header img {
+                max-height: 40px;
+                width: auto;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .editable, td.editable-cell {
+                background-color: transparent !important;
+                border: none !important;
+                padding: 0 !important;
+                color: #000 !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            h2, h3, p, table, .image-placeholder, #referenciais-container > div, .grid > div {
+                page-break-inside: avoid;
+            }
+            #vistoria-photo-grid-container, #comodos-photo-grid-container {
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 0.5rem;
+            }
+            .image-placeholder {
+                min-height: 120px;
+                border: 1px solid #ccc;
+            }
+            .image-placeholder img {
+                object-fit: contain;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="print-header">
+        <img id="print-logo-preview" src="https://placehold.co/150x40/e0e7ff/3730a3?text=Sua+Logo" alt="Logo da Empresa">
+    </div>
+
+    <div class="document-container">
+
+        <button onclick="window.print()" class="no-print upload-btn fixed top-4 right-4 z-50">Imprimir PTAM</button>
+        
+        <h1>PARECER TÉCNICO DE AVALIAÇÃO MERCADOLÓGICA</h1>
+
+        <div class="header-info">
+            <p><strong>Imóvel Avaliando:</strong> <span class="editable" contenteditable="true">Rua Alagoas 3695</span></p>
+            <p><strong>Finalidade do Parecer:</strong> <span class="editable" contenteditable="true">Determinação do valor mercadológico de venda</span></p>
+            <p><strong>Interessado:</strong> <span class="editable" contenteditable="true">Srº Mauricio Gritz</span></p>
+            <p><strong>Avaliador:</strong> Emerson dos Santos - CRECI 48462/PR | CNAI 54280</p>
+        </div>
+
+        <h3>Vista do Imóvel Avaliando</h3>
+        <div class="image-placeholder"><img id="cover-image" src="https://placehold.co/800x400/e0e7ff/3730a3?text=Adicionar+Foto+da+Fachada" alt="Capa"></div>
+        <input type="file" class="hidden" accept="image/*" id="logo-input">
+        <button class="no-print upload-btn w-full" onclick="document.getElementById('logo-input').click()">Adicionar Foto da Fachada / Logo</button>
+
+        <div class="page-break"></div>
+        <h2>SUMÁRIO</h2>
+        <ul class="list-decimal">
+            <li>SOLICITANTE</li>
+            <li>FINALIDADE</li>
+            <li>NÚMERO DESTE PARECER (PTAM)</li>
+            <li>DA COMPETÊNCIA</li>
+            <li>PARTES DA ABNT/NBR</li>
+            <li>ABREVIATURAS</li>
+            <li>IMÓVEL AVALIANDO E DESCRIÇÃO</li>
+            <li>VISTORIA</li>
+            <li>CARACTERÍSTICAS DO IMÓVEL</li>
+            <li>REGISTRO FOTOGRÁFICO (VISTORIA E CÔMODOS)</li>
+            <li>CARACTERÍSTICAS DA REGIÃO</li>
+            <li>MAPA DE LOCALIZAÇÃO E VISTA AÉREA</li>
+            <li>METODOLOGIA UTILIZADA</li>
+            <li>PESQUISA DE MERCADO – IMÓVEIS REFERENCIAIS</li>
+            <li>ADEQUAÇÕES E HOMOGENEIZAÇÃO DE VALORES</li>
+            <li>GRÁFICO COMPARATIVO DE VALORES</li>
+            <li>NOTAS TÉCNICAS</li>
+            <li>CONCLUSÃO</li>
+            <li>ANEXOS</li>
+        </ul>
+        
+        <div class="page-break"></div>
+        <h2>1. SOLICITANTE</h2>
+        <p><span class="editable" contenteditable="true">Srº. Mauricio Gritz</span>.</p>
+
+        <h2>2. FINALIDADE</h2>
+        <p>Este Parecer Técnico tem por finalidade determinar o valor de mercado para VENDA da <span class="editable" contenteditable="true">Casa Térrea</span> situado na <span class="editable" contenteditable="true">Rua Alagoas, 3695</span> no bairro <span class="editable" contenteditable="true">Guaira</span>, de propriedade do Srº <span class="editable" contenteditable="true">Mauricio Gritz</span> no CPF sob o número <span class="editable" contenteditable="true">876.737.469-72</span>, imóvel este descrito nos termos da matrícula nº <span class="editable" contenteditable="true">89104</span> do <span class="editable" contenteditable="true">5º</span> Registro de Imóveis de Curitiba-PR, e devidamente cadastrado junto à Prefeitura do Município de Curitiba.</p>
+
+        <h2>3. NÚMERO DESTE PARECER (PTAM)</h2>
+        <p><span class="editable" contenteditable="true">PTAM - EDS 007/2025</span>.</p>
+
+        <h2>4. DA COMPETÊNCIA</h2>
+        <p>Este parecer está em conformidade com a Lei 6530, de 12 de maio de 1978 (D.O.U. de 15/05/1978), que regulamenta a profissão de Corretor de Imóveis, em atenção ao disposto em seu artigo 3º, o qual versa que “Compete ao Corretor de Imóveis exercer a intermediação na compra, venda, permuta e locação de imóveis, podendo, ainda, opinar quanto à comercialização imobiliária”.</p>
+        
+        <h2>5. PARTES DA ABNT/NBR</h2>
+        <p>A ABNT/NBR 14653 é constituída pelas seguintes partes, sob o título geral "Avaliações de Bens”: Parte 1: Procedimentos gerais; Parte 2: Imóveis urbanos; Parte 3: Imóveis rurais; Parte 4: Empreendimentos; Parte 5: Máquinas, equipamentos, instalações de bens industriais em geral; Parte 6: Recursos naturais e ambientais; Parte 7: Patrimônio histórico.</p>
+
+        <h2>6. ABREVIATURAS</h2>
+        <ul>
+            <li>A. T. T - Área Total do Terreno</li>
+            <li>A. T.C - Área Total construída</li>
+            <li>ABNT - Associação Brasileira de Normas Técnicas</li>
+            <li>CNAI - Cadastro Nacional de Avaliadores Imobiliários</li>
+            <li>IA - Imóvel em Avaliação</li>
+            <li>PTAM - Parecer Técnico de Avaliação Mercadológica</li>
+        </ul>
+        
+        <div class="page-break"></div>
+        <h2>7. IMÓVEL AVALIANDO E DESCRIÇÃO</h2>
+        <textarea class="editable w-full" maxlength="5000">O imóvel objeto deste PTAM, de propriedade de Srº.Mauricio Gritz, está localizado à Rua Alagoas 3695, no bairro Guaira, município de Curitiba/PR, e encontra-se registrado sob a matrícula de nº 89108 do 5º Registro de Imóveis de CURITIBA, nos seguintes termos: “O Casa nº1, integrante do “CONDOMINIO RESIDENCIAL GRITZ” LOCALIZADO A Rua Alagoas, acesso e numeração 3.695 da referida rua, situada na cidade de Curitiba-PR com a área construída privativa no pavimento térreo de 117m2, área construída privativa de 117,00m2, área de terreno ocupada pela construção de 117,00m2, área de terreno privativo destinado a jardim e quintal de 218,71m2, área total, de terreno privativo de 335,71m2 e fração ideal de solo de 0,55427873. O referido empreendimento foi construído sobre o imóvel objeto da matricula nº 72.270.”.</textarea>
+
+        <h2>8. VISTORIA</h2>
+        <textarea class="editable w-full" maxlength="5000">O imóvel foi vistoriado presencialmente pelo AVALIADOR Emerson dos Santos, acompanhado do Srº. Mauricio Grintz e da Corretora de Imoveis Rubia Coelho, no dia 05 de agosto de 2025, no período da tarde. Durante a vistoria, foram conferidas as medidas da edificação, verificada sua idade, analisado o estado de conservação geral, identificadas eventuais avarias e benfeitorias, bem como avaliada a qualidade dos materiais empregados na construção.</textarea>
+
+        <div class="page-break"></div>
+        <h2>9. CARACTERÍSTICAS DO IMÓVEL</h2>
+        <h3>Sobre o Terreno</h3>
+        <table>
+            <tr><th>Característica</th><th>Descrição</th></tr>
+            <tr><td>Área Total</td><td class="editable-cell" contenteditable="true">335,71 m²</td></tr>
+            <tr><td>Topografia</td><td class="editable-cell" contenteditable="true">Aclive</td></tr>
+            <tr><td>Posição na quadra</td><td class="editable-cell" contenteditable="true">Lado Esquerdo da quadra</td></tr>
+        </table>
+        
+        <h3>Sobre a Edificação</h3>
+        <table>
+            <tr><th>Característica</th><th>Descrição</th></tr>
+            <tr><td>Área Construída</td><td class="editable-cell" contenteditable="true">153,00 m²</td></tr>
+            <tr><td>Idade Real</td><td class="editable-cell" contenteditable="true">56 anos</td></tr>
+            <tr><td>Idade Aparente</td><td class="editable-cell" contenteditable="true">30 anos</td></tr>
+            <tr><td>Padrão Construtivo</td><td class="editable-cell" contenteditable="true">Médio padrão</td></tr>
+            <tr><td>Esquadrias (Janelas)</td><td class="editable-cell" contenteditable="true">Ferro</td></tr>
+            <tr><td>Esquadrias (Portas)</td><td class="editable-cell" contenteditable="true">Madeira</td></tr>
+            <tr><td>Piscina</td><td class="editable-cell" contenteditable="true">Não</td></tr>
+            <tr><td>Churrasqueira</td><td class="editable-cell" contenteditable="true">Sim</td></tr>
+        </table>
+
+        <h3>Sobre a Unidade em Avaliação (Cômodos)</h3>
+        <table>
+            <thead><tr><th>Cômodo</th><th>Piso</th><th>Parede</th><th>Teto</th><th>Descrição</th></tr></thead>
+            <tbody>
+                <tr><td>Sala de Estar</td><td class="editable-cell" contenteditable="true">Tacos</td><td class="editable-cell" contenteditable="true">Pintura</td><td class="editable-cell" contenteditable="true">Gesso</td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Sala de Jantar</td><td class="editable-cell" contenteditable="true">Tacos</td><td class="editable-cell" contenteditable="true">Pintura</td><td class="editable-cell" contenteditable="true">Gesso</td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Sala de TV</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Sala de Festas</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Lavabo</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Copa</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Cozinha</td><td class="editable-cell" contenteditable="true">Cerâmica</td><td class="editable-cell" contenteditable="true">Azulejo</td><td class="editable-cell" contenteditable="true">Laje</td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Lavanderia</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Hall</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Suíte 1</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Banheiro Suíte 1</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Suíte 2</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Banheiro Suíte 2</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Suíte 3</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Banheiro Suíte 3</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Quarto 1</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Quarto 2</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Quarto 3</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Quarto 4</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Quarto 5</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                <tr><td>Quarto 6</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                 <tr><td>Banheiro Social 1</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                 <tr><td>Banheiro Social 2</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+                 <tr><td>Banheiro Social 3</td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td><td class="editable-cell" contenteditable="true"></td></tr>
+            </tbody>
+        </table>
+
+        <div class="page-break"></div>
+        <h2>10. REGISTRO FOTOGRÁFICO</h2>
+        <h3>Fotos da Vistoria</h3>
+        <div id="vistoria-photo-grid-container" class="grid grid-cols-3 gap-4"></div>
+        <h3 class="mt-8">Fotos dos Cômodos</h3>
+        <div id="comodos-photo-grid-container" class="grid grid-cols-3 gap-4"></div>
+
+        <div class="page-break"></div>
+        <h2>11. CARACTERÍSTICAS DA REGIÃO</h2>
+        <textarea class="editable w-full" maxlength="2500">O imóvel avaliando está localizado à Rua Alagoas 3.695 em um quarteirão entre a Rua Eduardo Carlos Pereira e a Rua Ponta Grossa. A região conta com infraestrutura completa, incluindo centros comerciais, supermercados, farmácias, agências bancárias e colégios. A principal avenida próxima é a Rua Eduardo Carlos Pereira. Possui fácil acesso a transporte público, com vários pontos de ônibus nas proximidades.</textarea>
+
+        <h2>12. MAPA DE LOCALIZAÇÃO E VISTA AÉREA</h2>
+        <div class="grid grid-cols-2 gap-4">
+             <div>
+                <h3>Mapa de Localização</h3>
+                <div class="image-placeholder"><img id="map-image" src="https://placehold.co/400x300/e0e7ff/3730a3?text=Adicionar+Mapa" alt="Mapa"></div>
+                <input type="file" class="hidden" accept="image/*" onchange="document.getElementById('map-image').src = window.URL.createObjectURL(this.files[0])">
+                <button class="no-print upload-btn w-full mt-2" onclick="this.previousElementSibling.click()">Adicionar Mapa</button>
+            </div>
+             <div>
+                <h3>Vista Aérea</h3>
+                <div class="image-placeholder"><img id="aerial-image" src="https://placehold.co/400x300/e0e7ff/3730a3?text=Adicionar+Vista+Aérea" alt="Vista Aérea"></div>
+                <input type="file" class="hidden" accept="image/*" onchange="document.getElementById('aerial-image').src = window.URL.createObjectURL(this.files[0])">
+                <button class="no-print upload-btn w-full mt-2" onclick="this.previousElementSibling.click()">Adicionar Vista Aérea</button>
+            </div>
+        </div>
+        
+        <div class="page-break"></div>
+        <h2>13. METODOLOGIA UTILIZADA</h2>
+        <p>Em conformidade com a Resolução COFECI 1066/07, o anexo IV do Ato Normativo 001/2011 do COFECI e considerando o item 8.2.1 da ABNT/NBR 14653, para a elaboração deste Parecer Técnico de Avaliação Mercadológica e a realização da avaliação do imóvel objeto deste parecer, utilizou-se o “Método Comparativo Direto de Dados de Mercado”. Pelo método aplicado, foi levada em consideração as diversas tendências e flutuações do Mercado Imobiliário, identificando-se imóveis que tenham elementos com atributos comparáveis, chamados imóveis referenciais, para compará-los com o imóvel em avaliação. A partir da ponderação dos dados obtidos, foi possível determinar o valor do bem imóvel.</p>
+
+        <h2>14. PESQUISA DE MERCADO – IMÓVEIS REFERENCIAIS</h2>
+        <div id="referenciais-container"></div>
+        
+        <div class="page-break"></div>
+        <h2>15. ADEQUAÇÕES E HOMOGENEIZAÇÃO DE VALORES</h2>
+        <p>Apesar da similitude dos imóveis referenciais com o imóvel avaliando, foram necessárias aplicações de cálculos de adequação para a correta obtenção de realidades homogêneas para a conclusão apresentadas. Os valores do metro quadrado de cada referencial foram ajustados considerando fatores como idade, estado de conservação e margem de negociação de ofertas, utilizando como base a tabela de Ross-Heidecke.</p>
+        
+        <div class="mt-8">
+            <h3>Tabela de Dados Referenciais</h3>
+            <div class="image-placeholder"><img id="tabela-homogeneizacao-1" src="https://placehold.co/800x400/e0e7ff/3730a3?text=Adicionar+Tabela+1" alt="Tabela de Homogeneização 1"></div>
+            <input type="file" class="hidden" accept="image/*" onchange="document.getElementById('tabela-homogeneizacao-1').src = window.URL.createObjectURL(this.files[0])">
+            <button class="no-print upload-btn w-full mt-2" onclick="this.previousElementSibling.click()">Adicionar Imagem da Tabela 1</button>
+        </div>
+        <div class="mt-8">
+            <h3>Tabela de Homogeneização</h3>
+            <div class="image-placeholder"><img id="tabela-homogeneizacao-2" src="https://placehold.co/800x400/e0e7ff/3730a3?text=Adicionar+Tabela+2" alt="Tabela de Homogeneização 2"></div>
+            <input type="file" class="hidden" accept="image/*" onchange="document.getElementById('tabela-homogeneizacao-2').src = window.URL.createObjectURL(this.files[0])">
+            <button class="no-print upload-btn w-full mt-2" onclick="this.previousElementSibling.click()">Adicionar Imagem da Tabela 2</button>
+        </div>
+
+        <div class="page-break"></div>
+        <h2>16. GRÁFICOS COMPARATIVOS</h2>
+        <textarea class="editable w-full" maxlength="2500">Os gráficos a seguir apresentam os valores auferidos pelos cálculos. O primeiro gráfico apresenta a comparação de valores brutos dos imóveis. O segundo gráfico apresenta a comparação dos valores do metro quadrado de cada um dos imóveis neste parecer considerados.</textarea>
+        <div class="grid grid-cols-2 gap-8 mt-4">
+             <div>
+                <h3>Gráfico de Valores Brutos</h3>
+                <div class="image-placeholder"><img id="grafico-bruto-img" src="https://placehold.co/400x300/e0e7ff/3730a3?text=Adicionar+Gráfico" alt="Gráfico de Valores Brutos"></div>
+                <input type="file" class="hidden" accept="image/*" onchange="document.getElementById('grafico-bruto-img').src = window.URL.createObjectURL(this.files[0])">
+                <button class="no-print upload-btn w-full mt-2" onclick="this.previousElementSibling.click()">Adicionar Imagem do Gráfico</button>
+            </div>
+             <div>
+                <h3>Gráfico de Valor por m²</h3>
+                <div class="image-placeholder"><img id="grafico-m2-img" src="https://placehold.co/400x300/e0e7ff/3730a3?text=Adicionar+Gráfico" alt="Gráfico de Valor por m²"></div>
+                <input type="file" class="hidden" accept="image/*" onchange="document.getElementById('grafico-m2-img').src = window.URL.createObjectURL(this.files[0])">
+                <button class="no-print upload-btn w-full mt-2" onclick="this.previousElementSibling.click()">Adicionar Imagem do Gráfico</button>
+            </div>
+        </div>
+
+        <h2>17. NOTAS TÉCNICAS</h2>
+        <p>Diversos elementos podem interferir na definição do valor de mercado de um imóvel, destacando-se inclinação do terreno, características desvalorizantes, tal qual área de alagamento e presença de feiras livres, dentre tantas outras, bem como outros elementos influenciam o acrescimento do valor do imóvel pela característica de seu entorno pelas melhorias públicas desejáveis e aspectos naturais. Contudo, na avaliação do imóvel objeto deste parecer, as possíveis influências supramencionadas não foram consideradas, uma vez que os imóveis referenciais obtidos se situam nas imediações do imóvel avaliando.</p>
+        
+        <div class="page-break"></div>
+        <h2>18. CONCLUSÃO</h2>
+        <p>Com base na pesquisa e tratamento técnico dos dados, conclui-se o quanto segue acerca do Valor de Mercado do imóvel objeto deste Parecer Técnico:</p>
+        <table class="mt-4">
+            <thead><tr><th>Cenário</th><th>Valor Sugerido</th></tr></thead>
+            <tbody>
+                <tr><td><strong>Venda Rápida (-5%)</strong></td><td class="editable-cell" contenteditable="true">R$ 1.211.390,11</td></tr>
+                <tr><td><strong>Valor de Mercado</strong></td><td class="editable-cell" contenteditable="true">R$ 1.275.147,48</td></tr>
+                <tr><td><strong>Valor de Mercado (+5%)</strong></td><td class="editable-cell" contenteditable="true">R$ 1.338.904,85</td></tr>
+            </tbody>
+        </table>
+        
+        <div class="mt-12 flex justify-between items-center">
+            <div class="text-center flex-1">
+                <p class="mb-0">_____________________________________</p>
+                <p><strong>EMERSON DOS SANTOS</strong></p>
+                <p><strong>CRECI 48462/PR | CNAI 54280</strong></p>
+            </div>
+            <div class="selo-container">
+                <svg class="creci-watermark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" stroke="black" stroke-width="2" fill="none"/>
+                    <text x="50" y="55" font-size="18" text-anchor="middle" fill="black">CRECI</text>
+                </svg>
+                <span>Espaço para Selo de Verificação</span>
+            </div>
+        </div>
+        
+        <div class="page-break"></div>
+        <h2>19. ANEXOS</h2>
+        <p>Os anexos contendo as tabelas de referência (Vida Útil de Imóveis, Estados de Conservação, Ross-Heidecke) e o currículo do avaliador serão fornecidos em documento separado.</p>
+        
+        <div class="footer">
+            <p>PTAM gerado em <span id="generation-date"></span></p>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('generation-date').textContent = new Date().toLocaleDateString('pt-BR');
+            
+            // --- DYNAMIC HTML INJECTION ---
+            const comodosPhotoContainer = document.getElementById('comodos-photo-grid-container');
+            let comodosPhotoHTML = '';
+            for (let i = 0; i < 15; i++) {
+                comodosPhotoHTML += `
+                <div>
+                    <div class="image-placeholder"><img id="photo-grid-${i+1}" src="https://placehold.co/300x200/e0e7ff/3730a3?text=Foto+${i+1}" alt="Foto ${i+1}"></div>
+                    <input type="file" class="hidden" accept="image/*" onchange="document.getElementById('photo-grid-${i+1}').src = window.URL.createObjectURL(this.files[0])">
+                    <button class="no-print upload-btn w-full mt-2 text-sm" onclick="this.previousElementSibling.click()">Adicionar Foto</button>
+                </div>`;
+            }
+            comodosPhotoContainer.innerHTML = comodosPhotoHTML;
+
+            const vistoriaPhotoContainer = document.getElementById('vistoria-photo-grid-container');
+            let vistoriaPhotoHTML = '';
+            for (let i = 0; i < 15; i++) {
+                vistoriaPhotoHTML += `
+                <div>
+                    <div class="image-placeholder"><img id="vistoria-photo-${i+1}" src="https://placehold.co/300x200/e0e7ff/3730a3?text=Foto+Vistoria+${i+1}" alt="Foto Vistoria ${i+1}"></div>
+                    <input type="file" class="hidden" accept="image/*" onchange="document.getElementById('vistoria-photo-${i+1}').src = window.URL.createObjectURL(this.files[0])">
+                    <button class="no-print upload-btn w-full mt-2 text-sm" onclick="this.previousElementSibling.click()">Adicionar Foto</button>
+                </div>`;
+            }
+            vistoriaPhotoContainer.innerHTML = vistoriaPhotoHTML;
+
+            const referenciaisContainer = document.getElementById('referenciais-container');
+            let refHTML = '';
+            for (let i = 0; i < 5; i++) {
+                refHTML += `
+                <div class="mb-8">
+                    <h3>R${i+1} – Imóvel Referencial ${i+1}</h3>
+                    <div class="image-placeholder"><img id="ref-img-${i+1}" src="https://placehold.co/800x300/e2e8f0/475569?text=Adicionar+Foto+Referencial+${i+1}" alt="Referencial ${i+1}"></div>
+                    <input type="file" class="hidden" accept="image/*" onchange="document.getElementById('ref-img-${i+1}').src = window.URL.createObjectURL(this.files[0])">
+                    <button class="no-print upload-btn w-full mt-2" onclick="this.previousElementSibling.click()">Adicionar Foto</button>
+                    <textarea class="editable w-full mt-4" maxlength="2500" placeholder="Descrição do imóvel referencial ${i+1} (até 2500 caracteres)..."></textarea>
+                </div>`;
+            }
+            referenciaisContainer.innerHTML = refHTML;
+
+             // --- LOGO UPLOAD ---
+            const logoInput = document.getElementById('logo-input');
+            const coverImage = document.getElementById('cover-image');
+            const printLogoPreview = document.getElementById('print-logo-preview');
+
+            logoInput.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const fileURL = URL.createObjectURL(file);
+                    coverImage.src = fileURL;
+                    printLogoPreview.src = fileURL; 
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
